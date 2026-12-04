@@ -1,0 +1,83 @@
+'use strict';
+(function(){
+const {CATALOG,CFG,Engine,TIERS}=window.CollectCore;
+const $=id=>document.getElementById(id),CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',NS='abtcollect9-',KEY='abtcollect9-save';
+let peer=null,conns={},role='',code='',me='',eng=null,tickT=null,snap=null,snapAt=0,view='',beltEls={},seen=0,timeoutT=null,toastT=null;
+const app=document.createElement('div');app.id='collectApp';app.hidden=true;document.body.append(app);
+function rand(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,x=>CH[x%CH.length]).join('')}
+function save(){try{const p=snap&&snap.pl[me];if(p)localStorage.setItem(KEY,JSON.stringify({money:p.m,owned:p.o}))}catch(e){}}
+function loadSaved(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function myName(){try{return (profileData&&profileData.name)||'لاعب'}catch(e){return 'لاعب'}}
+function face(c,size){const u=window.CharArt?CharArt.url(c.id):'';return '<span class="cface t'+c.tier+'" style="background:radial-gradient(circle at 50% 35%,hsl('+c.hue+',70%,72%),hsl('+c.hue+',55%,34%));width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.62)+'px">'+(u?'<img alt="" draggable="false" src="'+u+'" style="width:86%;height:86%;object-fit:contain;pointer-events:none">':c.emoji)+'</span>'}
+function menu(msg,err){app.innerHTML='<div class="cmenu"><button class="clink" data-a="close">‹ رجوع</button><h2>سوق الشخصيات · أونلاين 3D</h2><p>اشتري شخصيات من السير، كل واحدة بتجيبلك فلوس كل ثانية. اسرق من أصحابك واحمي قاعدتك. الفلوس دي جوه اللعبة بس، مش فلوس حقيقية.</p><div class="crow"><button data-a="create">اعمل غرفة</button><input id="cCode" maxlength="8" dir="ltr" placeholder="كود الغرفة" aria-label="كود الغرفة"><button data-a="join" class="sec">ادخل</button></div><button class="sec full" data-a="catalog">كتالوج الـ120 شخصية والأسعار</button><div class="cstatus'+(err?' err':'')+'" id="cStatus">'+(msg||'')+'</div><small>الغرفة بالكود لحد ٦ لاعبين. لو اللي فتح الغرفة خرج، السيرفر بينقل لوحده لجهاز لاعب موجود وبتكملوا عادي. رصيدك وشخصياتك بيتحفظوا على جهازك. مفيش حماية غش.</small></div>'}
+function catalog(){app.innerHTML='<div class="cmenu"><button class="clink" data-a="menu">‹ رجوع</button><h2>كل الشخصيات (120)</h2><div class="ccat">'+CATALOG.map(c=>'<div class="ccard">'+face(c,46)+'<b>'+c.name+'</b><small>'+TIERS[c.tier]+' · '+c.price+' ج · +'+c.income+'/ث</small></div>').join('')+'</div></div>'}
+function status(t,err){const s=$('cStatus');if(s){s.textContent=t;s.classList.toggle('err',!!err)}}
+function cleanup(){if(G3){G3.destroy();G3=null}near=null;clearInterval(tickT);clearInterval(watchT);clearTimeout(timeoutT);tickT=null;watchT=null;try{for(const k in conns)conns[k].close()}catch(e){}conns={};if(peer){try{peer.destroy()}catch(e){}peer=null}role='';eng=null;snap=null;beltEls={};seen=0;view='';lastMsg={}}
+function pushAv(){const v=window.CollectCore.validAv(window.infoSafe?infoSafe(profileData):null);if(!v)return;if(role==='host'&&eng&&eng.players[me])eng.players[me].av=v;else if(role==='guest'&&conns.host)try{conns.host.send({t:'av',av:v})}catch(e){}}
+function close(){cleanup();app.hidden=true;document.body.classList.remove('collect-open')}
+function open(){if(window.abtOrientation)abtOrientation("landscape");app.hidden=false;document.body.classList.add('collect-open');menu()}
+function fail(t){cleanup();menu(t,true)}
+function begin(host){cleanup();code=host?rand(8):($('cCode').value||'').trim().toUpperCase();if(!/^[A-Z2-9]{8}$/.test(code))return status('اكتب كود من ٨ حروف وأرقام إنجليزي.',true);role=host?'host':'guest';status('جاري الاتصال...');
+ try{peer=new Peer(host?NS+code:undefined,{debug:0})}catch(e){return fail('تعذر تشغيل الاتصال.')}
+ timeoutT=setTimeout(()=>fail('الاتصال مخدش رد. راجع الكود والإنترنت.'),25000);
+ peer.on('error',e=>{if(snap&&role==='guest'){return fail('الاتصال اتقطع. الغرفة اتقفلت.')}fail(({'peer-unavailable':'الغرفة مش موجودة. راجع الكود.','unavailable-id':'الكود مستخدم. جرب تاني.'})[e.type]||'الاتصال فشل. جرب شبكة تانية.')});
+ peer.on('open',()=>{if(host){clearTimeout(timeoutT);me='host';eng=new Engine();eng.add('host',myName(),loadSaved(),Date.now(),window.infoSafe?infoSafe(profileData):null);tickT=setInterval(hostTick,100);game()}else{const c=peer.connect(NS+code,{reliable:true,serialization:'json'});c.on('open',()=>{clearTimeout(timeoutT);conns.host=c;c.send({t:'hello',name:myName(),saved:loadSaved(),info:window.infoSafe?infoSafe(profileData):null});clearInterval(watchT);watchT=setInterval(()=>{if(role==='guest'&&conns.host)try{conns.host.send({t:'ping'})}catch(e){}if(role==='guest'&&!migrating&&snapAt&&Date.now()-snapAt>5000)migrate()},2000)});c.on('data',guestData);c.on('close',()=>{if(role==='guest')migrate()});c.on('error',()=>{if(role==='guest'&&!migrating)migrate()})}});
+ peer.on('connection',c=>{c.on('data',d=>hostData(c,d));c.on('close',()=>{if(eng&&conns[c.peer]){eng.remove(c.peer);delete conns[c.peer]}})})}
+function hostData(c,d){if(!d||typeof d!=='object'||JSON.stringify(d).length>2000)return;if(d.t==='probe'){try{c.send({t:'info',open:Object.keys(eng.players).length<6,count:Object.keys(eng.players).length})}catch(e){}return}if(d.t==='hello'){if(eng.players[c.peer]){conns[c.peer]=c;lastMsg[c.peer]=Date.now();c.send({t:'you',id:c.peer});return}if(!eng.add(c.peer,d.name,d.saved,Date.now(),d.info)){c.send({t:'full'});setTimeout(()=>c.close(),200);return}conns[c.peer]=c;lastMsg[c.peer]=Date.now();c.send({t:'you',id:c.peer});return}if(d.t==='av'){const p=eng.players[c.peer];const v=window.CollectCore.validAv(d.av);if(p&&v)p.av=v;return}if(d.t==='chat'){if(conns[c.peer]&&typeof d.x==='string')chatRelay(c.peer,d.x);return}if(conns[c.peer]){lastMsg[c.peer]=Date.now();eng.handle(c.peer,d,Date.now())}}
+function hostTick(){const now=Date.now();for(const id in conns)if(lastMsg[id]&&now-lastMsg[id]>20000){eng.remove(id);try{conns[id].close()}catch(e){}delete conns[id];delete lastMsg[id]}eng.tick(now);const s=eng.snapshot(now);for(const k in conns)if(conns[k].open)conns[k].send(s);gotSnap(s)}
+function guestData(d){if(!d||typeof d!=='object')return;if(d.t==='chat'){if(gchat&&typeof d.x==='string')gchat.add(d.n,d.x,false);return}if(d.t==='you'){me=d.id;role='guest';game()}else if(d.t==='full')fail('الغرفة مليانة (٦ لاعبين).');else if(d.t==='snap'&&d.pl)gotSnap(d)}
+function act(m){if(role==='host')eng.handle('host',m,Date.now());else if(conns.host&&conns.host.open)conns.host.send(m)}
+function gotSnap(s){snap=s;snapAt=Date.now();if(view==='game')render();save()}
+let migrating=false,watchT=null,lastMsg={};
+function migrate(){if(migrating)return;if(!snap||!snap.pl||!snap.pl[me])return fail('صاحب الغرفة خرج. الغرفة اتقفلت.');migrating=true;toast('اللي فتح الغرفة خرج · بننقل السيرفر لجهاز تاني');
+ const s=snap;delete s.pl.host;const rest=Object.values(s.pl);if(!rest.length)return fail('الغرفة اتقفلت.');
+ const next=rest.sort((a,b)=>a.s-b.s)[0];conns={};clearInterval(tickT);tickT=null;
+ if(next===s.pl[me]){s.pl.host=s.pl[me];delete s.pl[me];me='host';try{peer.destroy()}catch(e){}
+  let tries=0;const claim=()=>{try{peer=new Peer(NS+code,{debug:0})}catch(e){migrating=false;return fail('الاتصال فشل. جرب شبكة تانية.')}
+   peer.on('open',()=>{role='host';eng=new Engine();eng.import(s,Date.now());tickT=setInterval(hostTick,100);migrating=false;toast('السيرفر اتنقل لجهازك · كمّلوا لعب عادي')});
+   peer.on('error',e=>{if(e.type==='unavailable-id'&&++tries<40)setTimeout(claim,1500);else{migrating=false;fail('الغرفة اتقفلت.')}});
+   peer.on('connection',c=>{c.on('data',d=>hostData(c,d));c.on('close',()=>{if(eng&&conns[c.peer]){eng.remove(c.peer);delete conns[c.peer]}})})};claim()}
+ else{let tries=0;const rejoin=()=>{if(!peer||peer.destroyed){migrating=false;return fail('الاتصال اتقطع.')}const c=peer.connect(NS+code,{reliable:true,serialization:'json'});c.on('open',()=>{conns.host=c;c.send({t:'hello',name:myName(),info:window.infoSafe?infoSafe(profileData):null});snapAt=Date.now();migrating=false;toast('السيرفر اتنقل · كمّلوا لعب عادي')});c.on('data',guestData);c.on('close',()=>{if(role==='guest'&&!migrating)fail('الاتصال اتقطع. الغرفة اتقفلت.')});c.on('error',()=>{if(++tries<12)setTimeout(rejoin,2000);else{migrating=false;fail('الغرفة اتقفلت.')}})};setTimeout(rejoin,1500+Math.random()*1500)}}
+async function playPublic(){open();menu();status('بدور على سيرفر عام...');try{
+ const r=await abtScan(NS,['PUBCLT9A','PUBCLT9B','PUBCLT9C','PUBCLT9D','PUBCLT9E','PUBCLT9F']);
+ let best=r.filter(x=>x.info&&x.info.open).sort((a,b)=>(b.info.count||0)-(a.info.count||0))[0];
+ if(best){beginGuest(best.code);return}
+ let free=r.find(x=>x.free);if(!free){status('السيرفرات العامة مليانة دلوقتي. جرب تاني أو اعمل غرفة خاصة.',true);return}
+ code=free.code;
+ cleanup();status('بفتح سيرفر عام جديد...');peer=new Peer(NS+code,{debug:0});
+ timeoutT=setTimeout(()=>fail('الاتصال مخدش رد. راجع الإنترنت.'),25000);
+ peer.on('error',e=>{if(e.type==='unavailable-id'){beginGuest(code)}else if(snap&&role==='guest'){migrate()}else fail(({'peer-unavailable':'الغرفة مش موجودة.','unavailable-id':'الكود مستخدم. جرب تاني.'})[e.type]||'الاتصال فشل. جرب شبكة تانية.')});
+ peer.on('open',()=>{clearTimeout(timeoutT);me='host';role='host';eng=new Engine();eng.add('host',myName(),loadSaved(),Date.now(),window.infoSafe?infoSafe(profileData):null);tickT=setInterval(hostTick,100);game()});
+ peer.on('connection',c=>{c.on('data',d=>hostData(c,d));c.on('close',()=>{if(eng&&conns[c.peer]){eng.remove(c.peer);delete conns[c.peer]}})})}catch(e){status('خدمة الاتصال مش متاحة دلوقتي.',true)}}
+function beginGuest(rc){cleanup();code=rc;role='guest';status('جاري الاتصال...');peer=new Peer(undefined,{debug:0});
+ timeoutT=setTimeout(()=>fail('الاتصال مخدش رد. راجع الكود والإنترنت.'),25000);
+ peer.on('error',e=>{if(snap&&role==='guest')return migrate();fail(({'peer-unavailable':'الغرفة مش موجودة. راجع الكود.'})[e.type]||'الاتصال فشل. جرب شبكة تانية.')});
+ peer.on('open',()=>{const c=peer.connect(NS+code,{reliable:true,serialization:'json'});c.on('open',()=>{clearTimeout(timeoutT);conns.host=c;c.send({t:'hello',name:myName(),saved:loadSaved(),info:window.infoSafe?infoSafe(profileData):null});clearInterval(watchT);watchT=setInterval(()=>{if(role==='guest'&&conns.host)try{conns.host.send({t:'ping'})}catch(e){}if(role==='guest'&&!migrating&&snapAt&&Date.now()-snapAt>5000)migrate()},2000)});c.on('data',guestData);c.on('close',()=>{if(role==='guest')migrate()});c.on('error',()=>{if(role==='guest'&&!migrating)migrate()})});
+ peer.on('connection',c=>c.close())}
+async function serverList(){open();app.innerHTML='<div class="cmenu"><button class="clink" data-a="close">‹ رجوع</button><h2>سيرفرات سوق الشخصيات العامة</h2><p>٦ غرف عامة لحد ٦ لاعبين. لو اللي فتح الغرفة خرج، السيرفر بينقل للاعب موجود وبتكملوا.</p><div class="cstatus" id="cStatus">جاري فحص الغرف...</div><div id="cRows"></div></div>';
+ try{const r=await abtScan(NS,['PUBCLT9A','PUBCLT9B','PUBCLT9C','PUBCLT9D','PUBCLT9E','PUBCLT9F']);const st=$('cStatus');if(!st)return;let rows=$('cRows'),found=0;
+  r.forEach((x,i)=>{if(!x.info)return;found++;const row=document.createElement('div');row.className='crow';const b=document.createElement('button');b.textContent='سيرفر '+(i+1)+' · '+x.info.count+'/6 · دخول';b.onclick=()=>beginGuest(x.code);row.append(b);rows.append(row)});
+  st.textContent=found?'اتلاقى '+found+' سيرفر شغال.':'مفيش سيرفر عام شغال دلوقتي · دوس ▶ العب من الكارت وافتح واحد.'}catch(e){const st=$('cStatus');if(st)st.textContent='خدمة الاتصال مش متاحة دلوقتي.'}}
+let G3=null,near=null;
+let gchat=null,chatAt={};
+function gchatMount(){gchat=window.GameChat?GameChat.mount(app.querySelector('.cgame3'),{name:myName,send:t=>chatSend(t)}):null}
+function chatSend(t){if(role==='host')chatRelay('host',t);else if(conns.host&&conns.host.open)conns.host.send({t:'chat',x:t})}
+function chatRelay(from,text){if(!window.GameChat||!eng)return;text=GameChat.clean(text);if(!text)return;const now=Date.now();if(now-(chatAt[from]||0)<900)return;chatAt[from]=now;const pl=eng.players[from];const name=GameChat.cleanName(pl&&pl.name);if(from!=='host'&&gchat)gchat.add(name,text,false);const m={t:'chat',n:name,x:text};for(const k in conns)if(k!==from&&conns[k].open)try{conns[k].send(m)}catch(e){}}
+function game(){view='game';gchat=null;app.innerHTML='<div class="cgame3"><div id="c3host" class="c3host"></div><div class="ctop"><button class="clink" data-a="exit">خروج</button><b id="cMoney"></b><span id="cInc"></span><span class="cplayers" id="cPlayers"></span><span class="ccode" dir="ltr">'+code+'</span></div><button class="sec cguard" data-a="guard" id="cGuard">🛡</button><button class="cact" data-a="act" id="cAct" hidden></button><div class="ctoast" id="cToast"></div><div class="chelp">الشمال: حرّك · اسحب على الشاشة: لف الكاميرا · قرّب من السير أو قاعدة</div></div>';
+ if(G3){G3.destroy();G3=null}
+ G3=new Collect3D.Game($('c3host'),{onPos:p=>act({t:'pos',x:p.x,y:p.y||0,z:p.z,r:p.r}),onFrame:n=>{near=n;const b=$('cAct');if(!b)return;if(!n){b.hidden=true;return}b.hidden=false;{const k=n.label+'|'+n.cid;if(b.dataset.k!==k){b.dataset.k=k;if(n.cid!=null&&window.CharArt){b.textContent='';const im=new Image();im.src=CharArt.url(n.cid);im.alt='';im.style.cssText='width:34px;height:34px;vertical-align:middle;margin-inline-end:8px;border-radius:50%;background:#fff3;pointer-events:none';const sp=document.createElement('span');sp.textContent=n.label;b.append(im,sp)}else b.textContent=n.label}}b.disabled=!!n.blocked||(n.t==='buy'&&!n.afford);b.dataset.n=n.t}});
+ seen=0;if(snap)G3.setSnap(snap,me);gchatMount()}
+function render(){const s=snap,p=s.pl[me];if(!p||!G3||!$('cMoney'))return;G3.setSnap(s,me);$('cMoney').textContent='💰 '+p.m+' ج';$('cInc').textContent='+'+p.i+'/ث';const g=$('cGuard');g.disabled=p.gc>0;g.textContent=p.sh>0?'🛡 '+Math.ceil(p.sh/1000):p.gc>0?'🛡 '+Math.ceil(p.gc/1000)+'ث':'🛡 حماية';
+ $('cPlayers').textContent=Object.values(s.pl).map(q=>q.n+' '+q.m).join(' · ');
+ const steals=s.st.filter(x=>x[1]===me);if(steals.length)toast('⚠ '+s.pl[steals[0][0]].n+' بيسرق '+CATALOG[steals[0][2]].name+'! دوس حماية',true);
+ for(const e of s.ev){if(e.s>seen){if(!e.to||e.to===me)toast(e.text);}}if(s.ev.length)seen=Math.max(seen,s.ev[s.ev.length-1].s)}
+function toast(t,keep){const el=$('cToast');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),keep?900:2600)}
+
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='close')close();else if(a==='menu')menu();else if(a==='catalog')catalog();else if(a==='create')begin(true);else if(a==='join')begin(false);else if(a==='exit'){cleanup();menu('خرجت من الغرفة.')}
+ else if(a==='act'&&near){if(near.t==='buy')act({t:'buy',uid:near.uid});else if(near.t==='sell')act({t:'sell',slot:near.slot});else if(near.t==='steal')act({t:'steal',target:near.target,slot:near.slot})}
+ else if(a==='guard')act({t:'guard'})});
+function mount(){const cards=$('worldCards');if(!cards||$('collectCard'))return;const d=abtGameCard({id:'collectCard',art:'<img src="steal-info.png" alt="سوق الشخصيات" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">',title:'سوق الشخصيات · أونلاين',desc:'اتمشى في السوق، اشتري شخصيات تجيبلك فلوس كل ثانية، واسرق من قواعد أصحابك واحمي قاعدتك.',onPlay:playPublic,onInfo:()=>abtGameInfo({title:'سوق الشخصيات · أونلاين',imgs:['steal-info.png'],about:'ماب 3D أونلاين: شخصيات بتعدي على سير، كل واحدة تشتريها بتجيبلك دخل كل ثانية. اقدر تسرق شخصية من قاعدة صاحبك، وهو يقدر يسرق منك. زرار الدرع بيحمي قاعدتك لفترة.',how:['حرّك بالعصا واسحب تلف الكاميرا، وبصبعين قرّب وبعّد.','قرّب من السير ودوس اشتري · رصيدك بيزيد من دخل شخصياتك.','اسرق من قاعدة مفتوحة، ودوس 🛡 لما حد يحاول يسرقك.'],onPlay:playPublic,onPrivate:()=>{open();begin(true)},onPublicList:serverList})});cards.append(d)}
+;(window.AblVoiceRegs=window.AblVoiceRegs||[]).push({active:function(){try{return !!(peer&&peer.open&&me&&(me==='host'?eng:snap))}catch(e){return false}},peer:function(){return peer},me:function(){return me==='host'?(peer&&peer.id)||'':me},others:function(){const out=[];try{const pl=me==='host'?(eng&&eng.players):(snap&&snap.pl);if(!pl)return out;for(const k in pl){if(k===me)continue;const nm=(pl[k]&&(pl[k].name||(pl[k].i&&pl[k].i.name)||(pl[k].info&&pl[k].info.name)))||'لاعب';if(k==='host'){const hid=conns.host&&conns.host.peer;if(hid&&me!=='host')out.push({id:hid,name:nm})}else out.push({id:k,name:nm})}}catch(e){}return out},screen:function(){try{return app&&app.querySelector('.cgame3')}catch(e){return null}}});
+mount();window.CollectUI={open,close,playPublic,serverList,pushAv,_dbg:()=>({snap,me,role,code,G3,near,eng})};
+})();

@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Ablox</title><script>
+/* one-time handoff: read the old file:// origin's localStorage and carry it to the
+   new https origin via the URL fragment (never leaves the device) */
+try{
+var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k)}
+location.replace('https://appassets.androidplatform.net/assets/migrate-restore.html#'+encodeURIComponent(JSON.stringify(d)));
+}catch(e){location.replace('https://appassets.androidplatform.net/assets/migrate-restore.html')}
+</script>

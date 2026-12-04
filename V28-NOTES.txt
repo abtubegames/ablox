@@ -1,0 +1,37 @@
+Ablox v28 candidate, layered on v27. Changed/new: hud28.js (new), world.css, mystery.js, studio2.js, maps2.js, cloudsave.js (abt_hx28 key), index.html (script tag). Not built into an APK. Tested headless only.
+v28 update: studio/player maps also get chat + sound buttons; co-play chat over the existing realtime channel (studio2.js).
+v28 update 2: auth.js uses abt_signup2/abt_recover2 and shows a notice that admin can see new-account passwords.
+v28 update 3: mini-games (egg/garden/collect/dti/kb) use the round exit/chat/sound HUD (hud28.js miniMount + world.css); egg run animals chase across zones, no leash (eggrun-core.js).
+v28 update 4 (vc7): keyboard map rebuilt: dense keycap fields with press/glow/trail, 5 themed stages, speed belts x2..x6 (kbcore.js, kb3d.js); no skip pad. Mini HUD buttons forced dark style.
+v29 (vc8, layered on beta7 = v28 update 4): Abox currency + clothes maker/market: abox.js (new, loaded after hud28.js), wardrobe.js (2 new tabs: السوق, صمّم), collect3d.js (AboxAv hooks in makeAvatar), world.css, index.html. Server: mig5_abox.sql (additive, already applied live). Admin app v3 adds an items tab.
+v29 keyboard: 10 stages (added wall+dessert, rainbow bridge, maze, candy stairs, speed gates); money after each stage (collect = back to stage 1 + cash, die = back to stage 1 and pending money lost, cash buys belt/speed upgrades). kbcore.js, kb3d.js, kbrun-ui.js.
+
+v30 (layer on beta8/v29, needs vc9): Murder Mystery: clues removed, 2-player start, detective bullet (mm30.js), knife skins in the hud28 shop (wallet keys kown/keq, info.ks).
+
+v31 (layer on beta9/v30 + v30b text fix, needs vc10): languages. i18n.js + i18n.css + lang-en/es/fr.js + blockly-msg-en/es/fr.js. Default English on first launch; picker on home and in Settings; reload on change. Arabic unchanged.
+
+v32 (on beta10/v31): charart.js portraits in character catalog/belt/buy button; wardrobe landscape picture-tile layout + saved Characters tab (key ablox_chars1); avatar boots/gloves/belt; MM held items raised in hand; new cover pictures.
+
+v33 (on beta11/v32): Scratch-style Block Studio layout (studio3.js); fight/survival blocks ab6_hp/chase/hurt/life/dhero/water/inwater/zap; AI map maker macros (forest, lake, road, hill, fort, path, ring, line, slab, pvp, bot); built-in maps (builtin.js): Survival Island, Pizza Town, Blocktown, Forest Fight with home tiles and covers; extra colors black/beige.
+v34 (on v33/vc12): built-in maps are online rooms (6 public servers each + private code + info page + server list) via the same realtime channel as published games.
+v35 (on v34/vc13): Forest Fight and Survival Island are shared worlds (host runs robots/flood/meteors, others follow); sword hit-chain busy-counter fix.
+v36 (on v35/vc14 -> needs vc15; v35 shared Forest/Island is included here): characters (avatar2.js: 14 faces, 10 hairs, 15 accessories, 8 outfits, 6 shoes, 8 preset characters, nicer wardrobe stage; looks carry ex="f#.h#.a#.o#.s#" validated in avatar2/collect/eggrun-core/garden-core); sounds (sound2.js WebAudio synth ~29 effects + ambience + UI click, no files); emote button in play (wave/dance/cheer/laugh, shown to online players); jump button is an up-arrow icon everywhere (studio2/motion/collect3d/kbrun-ui); 26 new hand-built built-in maps in bmaps.js (builtin.js exposes window.ablBH helpers and ablBReg to register maps + home tiles; covers <id>-info.png); Block Studio: start screen block ab7_menu and scenes ab7_scene/ab7_goscene (runProgram(scene,keep)), client publish whitelist ab[2-7t]_ (server publish RPC has no block-type whitelist, no backend change); AI map maker knows slab/hill/lake/road/forest/fort/path/ring/line/bot/menu kinds, more sound names and design-quality rules; EN/ES/FR strings added for all new text. Only HEAD changes: no backend changes.
+v36 add: avatar2 +36 outfits (xo 9-44), maps3.js 6 new Murder Mystery maps (school mall ship castle lab carnival) + index.html script tag + mystery.js map pool, ES/FR complete
+v36: MM auto-stab (knife close range 1.35, 0.32s lunge animation + sound, victim dies), bullet speed 11->20.
+v36: studio online fixes: own hero uses real profile skin, ghost air-pose only when vertical speed (not when standing on platform), hero walk anim for manual control.
+v36: builtin.js link() no longer mutates shared blocks (fixed bridge showing volcano text; may have affected other maps using shared home/inw blocks).
+v36: MM detective gun drop on death (mm32.js); innocent within 1.1 picks it up and becomes detective.
+
+V37 (layered on v36)
+- Maps: world-kit scenery on every map, 8 stage-obby maps + 6 more obbies, job engine maps (hospital, fire, pirate, haunted, build, farm, bakery, mail, mine, gym, zoo, tycoon, space, pizza, icecream, fish, camp). tag, arena, boss, hide made richer.
+- Studio: zelos blocks, 18 more colours, objects cap 30, category "لاعبين وأدوار" (ab7_ blocks: players, roles, kill, bots, rounds, winner, scoreboard, part hide/show), example "مثال قاتل ومحقق", AI can build a whole game, Explorer "+ عالم جديد" (scenes), in-app confirm for publish delete/update.
+- Shop: 12 new outfits (48), animation buttons (stand/run/jump/climb/dance).
+- i18n: en complete; es/fr missing the newest strings when translator quota ran out.
+- Needs builder: bump versionCode (v36 was 15), badge in world.js is "تجريبي ٣٧".
+V37 (night add): 3 more job maps: cafe, vet, carwash (job engine, tested headless). Names in en/es/fr fall back to Arabic.
+V37 (night add 2): job maps library, laundry, police.
+
+v38 (candidate): welcome screen (welcome.js), new home screen (home38.js: sidebar, search, friends row with presence/game, charts), sound3.js extra sounds + menu music, keyboard parkour template + ab7_style block, friends.js presence carries game/gid, auth.js auth()/err, studio2 st2PlayPub, badge 38. Languages: en/es/fr complete (2800+ strings, hand-translated for new text). Not phone-tested.
+v38 discovery follow-up: category filters, recent launch history on this device, localised map search, stale-search cancellation, complete cover art (contain in 16:9), corrected Player Games translations. New discovery38.js. No local connectivity added.
+v38 compact-card follow-up: card descriptions hidden from grid, available through details; compact title/actions without stretched equal-height cards; added Studio details button; existing details preserve original summary as well as longer description. No cover-art removal.
+v38 popular-maps follow-up: six original maps (Pet Haven, Element Isles, Willow Town, Crystal Watch, Lantern Rail, Midnight Rooms) in popmaps38.js with per-player quest HUD, progress counter and target distance. Own names, art and code; genre inspiration from current popular-chart categories. Cover art for all six. Language fixes for older Studio strings and French time label. Headless-tested loops (avatar teleported in tests); not phone-tested.

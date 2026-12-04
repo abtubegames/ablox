@@ -1,0 +1,20 @@
+.mm-card{padding:18px;background:#193426;border:1px solid #456353;border-radius:18px;margin:18px 0}.mm-view{width:100%;height:370px;border-radius:18px;overflow:hidden;background:#10202e;touch-action:none}.mm-view canvas{display:block;width:100%;height:100%}.mm-hud{padding:10px;background:#1d3a2a;border-radius:12px;margin:10px 0}.mm-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;direction:ltr;margin:12px auto;max-width:300px}.mm-controls button{padding:8px;background:#254a36;color:white}.mm-up{grid-column:2}.mm-action{background:#f3cf88;color:#1c281f}.mm-list{list-style:none;padding:0}.mm-list li{padding:8px;border-bottom:1px solid #365241}.mm-note{font-size:12px;color:#b7cec0}.mm-role{font-size:20px;font-weight:bold;color:#f3cf88}.mm-code{font:22px monospace;letter-spacing:3px}.mm-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.mm-dot{display:inline-block;width:12px;height:12px;margin-inline-end:4px;border-radius:50%}
+.mm-controls [data-mm=f]{grid-row:1;grid-column:2}.mm-controls [data-mm=l]{grid-row:2;grid-column:1}.mm-controls [data-mm=b]{grid-row:2;grid-column:2}.mm-controls [data-mm=r]{grid-row:2;grid-column:3}.mm-controls [data-mm=turnl]{grid-row:3;grid-column:1}.mm-controls #mmAct{grid-row:3;grid-column:2;font-size:12px}.mm-controls [data-mm=turnr]{grid-row:3;grid-column:3}
+.mmhot{position:absolute;bottom:86px;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:6}
+.mmslot{pointer-events:auto;min-height:48px;padding:8px 18px;border-radius:14px;background:#23263a;color:#fff;border:2px solid #494a63;font-size:15px}
+.mmslot.on{background:#3a2b2b;border-color:#ffb04a;color:#ffd9a0}
+.mmreveal{position:fixed;inset:0;z-index:40;background:rgba(10,12,20,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.mmflip{width:190px;height:250px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:#2ea86b;transition:transform .08s,background .12s;transform:rotateY(0)}
+.mmflip.flip{transform:scale(.86)}
+.mmflip b{font-size:34px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.mmreveal small{color:#c9cde0;font-size:14px}
+
+.mmsv .mmsv-bar{height:4px;border-radius:4px;background:#1c3328;overflow:hidden;margin:6px 0 12px}.mmsv-bar i{display:block;height:100%;width:0;background:#8be3a5;transition:width .2s}
+.mmsv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:10px 0;border-radius:16px;background:#193426;border:1px solid #456353}
+.mmsv-row.open{border-color:#8be3a5}.mmsv-row.shut{opacity:.78}
+.mmsv-info{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;min-width:0}
+.mmsv-info b{font-size:17px;color:#fff}.mmsv-info em{font-style:normal;font-size:12px;color:#b9cdbf;justify-self:start}
+.mmsv-dots{grid-column:1/-1;display:flex;gap:4px;justify-self:start}.mmsv-dots i{width:12px;height:12px;border-radius:50%;background:#2c4a39}.mmsv-dots i.on{background:#8be3a5}
+.mmsv-info small{grid-column:1/-1;color:#b9cdbf;font-size:12px}
+.mmsv-row button{min-width:92px;flex:none}
+.mmsv .clink{background:transparent;color:#b9cdbf;min-height:40px;padding:0}.mmsv #serverListStatus{color:#8be3a5;font-size:14px;min-height:24px;margin:12px 0 6px}.mmsv .full{width:100%;margin-top:6px}

@@ -1,0 +1,3 @@
+html[dir=ltr] *{direction:ltr!important}
+html[dir=ltr] .friend-item,
+html[dir=ltr] .gchat-msg{text-align:left!important}

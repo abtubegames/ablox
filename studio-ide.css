@@ -1,0 +1,25 @@
+/* Ablox Studio IDE look: Scratch-like blocks, Roblox-Studio-like panels */
+.st2 .studio-bar{background:#4d97ff;border-radius:0 0 10px 10px;gap:5px;flex-wrap:wrap}
+.st2 .studio-bar b{color:#fff}
+.st2 .studio-bar button{border-radius:14px;font-weight:700}
+.st2 #studioPlay{background:#59c059;color:#fff;border:2px solid #389438;font-size:15px;padding:4px 14px}
+.st2 #studioPlay::before{content:"\2691  "}
+.st2 .st2-side{overflow-y:auto;overflow-x:hidden}
+.ide-tabs{display:flex;gap:4px}
+.ide-tabs button{flex:1;font-size:12px;min-height:30px;padding:3px 6px;border-radius:10px 10px 0 0;background:#25372f;color:#cfe;border:0}
+.ide-tabs button.on{background:#4d97ff;color:#fff}
+.ide-panel{background:#17241f;border:1px solid #2d4a3d;border-radius:0 0 10px 10px;padding:6px;min-height:90px;max-height:34vh;overflow:auto;direction:rtl;font-size:12px;color:#e6f4ec}
+.ide-tree{list-style:none;margin:0;padding:0}
+.ide-tree li{padding:5px 8px;margin:2px 0;border-radius:8px;background:#22362d;cursor:pointer;display:flex;gap:6px;align-items:center}
+.ide-tree li.root{background:#2f4d6e;font-weight:700}
+.ide-tree li.kid{margin-right:14px}
+.ide-tree li.sel{background:#ffbf00;color:#222;font-weight:700}
+.ide-prop{display:grid;grid-template-columns:60px 1fr;gap:5px 6px;align-items:center}
+.ide-prop input,.ide-prop select{width:100%;min-width:0;font-size:12px;padding:3px 5px;border-radius:7px;border:1px solid #456;background:#0f1a16;color:#fff;min-height:28px}
+.ide-sw{display:flex;flex-wrap:wrap;gap:4px}
+.ide-sw i{width:22px;height:22px;border-radius:50%;border:2px solid #fff3;cursor:pointer}
+.ide-sw i.on{border-color:#fff;box-shadow:0 0 0 2px #4d97ff}
+.ide-row{display:flex;gap:5px;margin-top:6px;grid-column:1/3}
+.ide-row button{flex:1;font-size:12px;min-height:30px;border-radius:10px}
+.ide-empty{color:#9fbfae;padding:8px;text-align:center}
+.st2.playonly .ide-tabs,.st2.playonly .ide-panel{display:none!important}
