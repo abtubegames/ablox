@@ -90,7 +90,7 @@ async function market(g,cur,make,mode,sel){g.innerHTML='';if(!tok())return needL
   const row=el('div','abx-row');
   if(it.own){const w=el('button','abx-go','لبس');w.onclick=()=>{cur[f]=it.spec;tryBack=null;make();toast('اتلبست · اضغط حفظ ورجوع');};row.append(w);const o=el('button','secondary','نزّل');o.onclick=()=>{cur[f]='';tryBack=null;make()};row.append(o)}
   else{const b=el('button','abx-go','شراء بـ '+it.price);b.onclick=async()=>{b.disabled=true;const rr=await call('abt_item_buy',{p_item:it.id});if(rr.ok){setBal(rr);it.own=true;toast('اتشتريت ✓');cur[f]=it.spec;tryBack=null;make();market(g,cur,make,mode)}else{b.disabled=false;toast(em(rr.error))}};row.append(b)}
-  if(!it.mine){const rp=el('button','secondary','إبلاغ');rp.onclick=async()=>{if(!confirm('تبلّغ عن القطعة دي؟'))return;const rr=await call('abt_item_report',{p_item:it.id});toast(rr.ok?'تم الإبلاغ، شكرًا':em(rr.error))};row.append(rp)}
+  if(!it.mine){const rp=el('button','secondary','إبلاغ');rp.onclick=async()=>{if(!(await (window.abtAsk?abtAsk('تبلّغ عن القطعة دي؟','إبلاغ'):Promise.resolve(confirm('تبلّغ عن القطعة دي؟')))))return;const rr=await call('abt_item_report',{p_item:it.id});toast(rr.ok?'تم الإبلاغ، شكرًا':em(rr.error))};row.append(rp)}
   bar.append(row)};
  for(const it of r.items){const c=card(it,cur,make,false,pick);c.dataset.id=it.id;list.append(c)}}
 function creator(g,cur,make){g.innerHTML='';if(!tok())return needLogin(g);head(g);
