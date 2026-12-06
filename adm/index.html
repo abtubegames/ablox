@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تطبيق إدارة أبلوكس</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#12141a;color:#e8eaf0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.box{background:#1b1e26;border:1px solid #2a2f3a;border-radius:14px;padding:22px 20px;width:min(92vw,340px);text-align:center}
+h1{font-size:19px;margin:0 0 6px}
+p{font-size:13px;color:#9aa3b2;margin:0 0 16px;line-height:1.6}
+input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #333a48;background:#0f1116;color:#e8eaf0;font-size:15px;text-align:center}
+button{margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#3b6cf6;color:#fff;font-size:15px;font-weight:600}
+button:active{opacity:.85}
+#msg{margin-top:12px;font-size:13px;min-height:18px}
+.err{color:#ff7a7a}
+a.dl{display:block;margin-top:14px;padding:13px;border-radius:10px;background:#1f8a4c;color:#fff;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>تطبيق إدارة أبلوكس</h1>
+  <p>الصفحة دي محمية. اكتب كلمة السر عشان يظهر زرار التحميل.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="كلمة السر">
+  <button id="go">دخول</button>
+  <div id="msg"></div>
+</div>
+<script>
+(function(){
+  var H="cf28aea2ea5926d5d9d1eb731c48672249a6865f95e2a946358d292c638592b3";
+  var p1="19-3Y34bptfBSbKWJPjqn", p2="P9fH-_XKikkh";
+  function hex(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i++){s+=("0"+b[i].toString(16)).slice(-2);}return s;}
+  function show(){
+    var a=document.createElement("a");
+    a.className="dl";
+    a.textContent="تحميل تطبيق الإدارة 1.4";
+    a.href="https://drive.usercontent.google.com/download?id="+p1+p2+"&export=download&confirm=t";
+    a.rel="noopener";
+    document.querySelector(".box").appendChild(a);
+    document.getElementById("msg").textContent="";
+  }
+  function check(){
+    var raw=document.getElementById("pw").value.replace(/^\s+|\s+$/g,"");
+    var msg=document.getElementById("msg");
+    msg.className="";
+    if(!raw){msg.className="err";msg.textContent="اكتب كلمة السر الأول.";return;}
+    if(!(window.crypto&&crypto.subtle)){msg.className="err";msg.textContent="المتصفح ده مش بيدعم التحقق. افتح الصفحة في كروم أو متصفح أحدث.";return;}
+    var data=new TextEncoder().encode("abt-adm::"+raw);
+    crypto.subtle.digest("SHA-256",data).then(function(buf){
+      if(hex(buf)===H){show();}else{msg.className="err";msg.textContent="كلمة السر غلط. حاول تاني.";}
+    }).catch(function(){msg.className="err";msg.textContent="حصلت مشكلة، حاول تاني.";});
+  }
+  document.getElementById("go").addEventListener("click",check);
+  document.getElementById("pw").addEventListener("keydown",function(e){if(e.key==="Enter"){check();}});
+})();
+</script>
+</body>
+</html>
