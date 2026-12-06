@@ -14,12 +14,12 @@ function recoverView(){const p=$('profile');p.innerHTML='<div class="topline"><h
 function view(){
   const c=cur(),p=$('profile');
   p.innerHTML='<div class="topline"><h2>حسابي</h2><button id="acctBack" class="link">رجوع</button></div>'+
-  (c.t?'<div class="panel"><p>مسجل دخول باسم:</p><h2 id="acctName" dir="auto"></h2><button id="acctOut" class="full secondary">تسجيل خروج</button></div>':
+  (c.t?'<div class="panel"><p>مسجل دخول باسم:</p><h2 id="acctName" dir="auto"></h2><p id="acctPlay" style="color:#9fd8b8;margin:6px 0"></p><button id="acctOut" class="full secondary">تسجيل خروج</button></div>':
   '<div class="panel"><label for="acctUser">اسم المستخدم</label><input id="acctUser" class="mapname" maxlength="20" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false"><label for="acctPass">كلمة السر (٨ حروف على الأقل)</label><input id="acctPass" class="mapname" type="password" maxlength="64" dir="ltr" autocomplete="current-password"><div class="row"><button id="acctIn" class="full">تسجيل دخول</button><button id="acctUp" class="full secondary">إنشاء حساب</button></div><button id="acctForgot" class="link">نسيت كلمة السر؟</button></div>')+
   '<div id="acctStatus" class="status" role="status" aria-live="polite"></div>'+
   '<div class="notice">كلمة سر الحسابات الجديدة بتظهر لإدارة اللعبة (للمساعدة لو نسيتها)، فمتستخدمش كلمة سر عندك في حساب تاني. الحساب باسم وكلمة سر بس، من غير إيميل. وقت إنشاء الحساب بيظهرلك كود استرجاع مرة واحدة. احفظه: ده الطريقة الوحيدة لو نسيت كلمة السر، ومفيش إيميل. الحساب هنا لتسجيل الدخول بس: تقدمك وفلوسك لسه محفوظين على الموبايل ده ومش بيتنقلوا مع الحساب.</div>';
   $('acctBack').onclick=()=>screen('home');
-  if(c.t){$('acctName').textContent=c.u||'';$('acctOut').onclick=async()=>{const t=cur().t;clear();syncBar();view();await rpc('abt_logout',{p_token:t})};
+  if(c.t){$('acctName').textContent=c.u||'';const _pl=$('acctPlay');if(_pl){const _m=(typeof window.abtPlayToday==='function')?window.abtPlayToday():0;_pl.textContent='وقت اللعب النهارده: '+_m+' دقيقة'}$('acctOut').onclick=async()=>{const t=cur().t;clear();syncBar();view();await rpc('abt_logout',{p_token:t})};
     rpc('abt_me',{p_token:c.t}).then(r=>{if(r&&r.ok===false&&r.error==='no_session'){clear();syncBar();view();say(msg('no_session'),true)}})}
   else{
     const go=async fn=>{const u=$('acctUser').value.trim(),pw=$('acctPass').value;if(!u||!pw)return say('اكتب الاسم وكلمة السر.',true);
