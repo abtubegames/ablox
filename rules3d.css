@@ -1,0 +1,43 @@
+/* rules3d.css - the rules game layer over the studio */
+.r3d-wrap{position:fixed;inset:0;z-index:99990;direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#eaf6ef;background:#0b1a14;overflow:hidden}
+.r3d-world{position:absolute;inset:0}
+.r3d-bg{display:block;width:100%;height:100%}
+.r3d-ui{position:absolute;inset:0;pointer-events:none}
+.r3d-ui>*{pointer-events:auto}
+.r3d-board{position:absolute;top:10px;left:10px;background:#0d1f1acc;border:1px solid #2c4a3a;border-radius:14px;padding:8px 12px;min-width:150px;max-width:44vw}
+.r3d-board h3{margin:0 0 6px;font-size:12px;color:#8fb6a6;font-weight:600}
+.r3d-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0}
+.r3d-row.out{opacity:.38;text-decoration:line-through}
+.r3d-hearts{color:#ff6b7a;letter-spacing:1px}
+.r3d-timer{position:absolute;top:10px;right:10px;background:#0d1f1a;border:2px solid #6fd7ff;border-radius:14px;padding:6px 16px;font:700 26px/1 monospace;color:#9fe9ff;min-width:92px;text-align:center}
+.r3d-timer small{display:block;font:600 11px/1.4 Tahoma;color:#7fa8bb;margin-top:3px}
+.r3d-banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#0f2b1fdd;border:2px solid #3ddc84;border-radius:14px;padding:8px 22px;font-size:19px;font-weight:700;max-width:56vw;text-align:center;box-shadow:0 6px 24px #0008}
+.r3d-sheets{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:none;gap:16px}
+.r3d-sheet{background:#0e1a22;border:2px solid #2c4a5a;border-radius:16px;padding:8px}
+.r3d-sheet.on{border-color:#3ddc84;box-shadow:0 0 0 3px #3ddc8433}
+.r3d-sheet b{display:block;text-align:center;font-size:13px;color:#bfe6d3;margin-bottom:6px}
+.r3d-sheet canvas{display:block;border-radius:10px;background:#fdfdf7;width:min(62vw,420px);height:auto}
+.r3d-vote{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:none;gap:14px;flex-wrap:wrap;justify-content:center;width:min(94vw,900px)}
+.r3d-card{background:#0e1a22;border:2px solid #2c4a5a;border-radius:16px;padding:8px;width:min(28vw,220px);text-align:center}
+.r3d-card.sel{border-color:#ffd24a;box-shadow:0 0 0 3px #ffd24a44}
+.r3d-card canvas{display:block;border-radius:10px;background:#fdfdf7;margin-bottom:6px;width:100%;height:auto}
+.r3d-card button{width:100%;padding:8px;border-radius:10px;border:0;background:#3ddc84;color:#06231a;font:700 15px Tahoma;cursor:pointer}
+.r3d-end{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#04121acc}
+.r3d-endbox{text-align:center;background:#0f2b1f;border:3px solid #3ddc84;border-radius:22px;padding:28px 44px;box-shadow:0 12px 50px #000a}
+.r3d-endbox h1{margin:0 0 8px;font-size:34px}
+.r3d-endbox p{margin:0 0 16px;color:#9fd7bb;font-size:16px}
+.r3d-endbox button,.r3d-close{border:0;border-radius:12px;background:#3ddc84;color:#06231a;font:700 15px Tahoma;padding:9px 16px;cursor:pointer}
+.r3d-close{position:absolute;bottom:12px;right:12px;width:42px;height:42px;padding:0;background:#0e1a22cc;color:#cfe8dd;border:1px solid #2c4a5a;font-size:18px}
+
+.r3d-net{position:absolute;bottom:12px;left:12px;border:0;border-radius:12px;background:#1f6f4a;color:#eaf6ef;font:700 14px Tahoma;padding:10px 14px;cursor:pointer}
+.r3d-lobby{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:#04121ad9;z-index:5;padding:16px;text-align:center}
+.r3d-lobby h2{margin:0;font-size:22px}
+.r3d-lobby p{margin:0 0 6px;color:#9fd7bb;font-size:13px;max-width:34em}
+.r3d-lobby button{border:0;border-radius:12px;background:#22423a;color:#eaf6ef;font:700 15px Tahoma;padding:11px 16px;cursor:pointer;min-width:210px}
+.r3d-lobby button.r3d-go{background:#3ddc84;color:#06231a}
+.r3d-lobby button.r3d-ghost{background:#16241f;color:#9fd7bb}
+.r3d-lobby input{border-radius:10px;border:1px solid #2c4a5a;background:#0e1a22;color:#eaf6ef;font:700 16px monospace;padding:9px 12px;text-align:center;text-transform:uppercase;width:190px}
+.r3d-rooms{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.r3d-lstatus{color:#7fa8bb;font-size:12px;min-height:16px}
+
+.r3d-mic{position:absolute;bottom:12px;left:150px;width:46px;height:46px;border-radius:23px;border:0;background:#0e1a22cc;color:#eaf6ef;font-size:20px;cursor:pointer}
