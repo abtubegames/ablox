@@ -9,6 +9,7 @@ function WormGame(host,opts){
   this.zoom=10; this.pitch=.6; this.hudAt=0; this.pulse=0; this.flash=0;
   if(this.jumpEl)this.jumpEl.style.display='none';
   if(this.joyEl)this.joyEl.style.display='none';
+  if(this.emoEl)this.emoEl.style.display='none';
 }
 WormGame.prototype=Object.create(Game.prototype);
 WormGame.prototype.build=function(){
