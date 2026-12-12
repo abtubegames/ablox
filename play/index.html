@@ -48,13 +48,14 @@
 </style>
 <script src="web7.js"></script>
 
-<style>#abtUpdate,#updateBar,#updBar,.upd-bar,#abtUpd{display:none!important}</style>
+<style>#abtUpdate,#updateBar,#updBar,.upd-bar,#abtUpd,#abtUpdOv{display:none!important}</style>
 <script>
 window.__ABLOX_WEB__=1;
 (function(){
   try{var o=screen.orientation;if(o&&o.lock){o.lock=function(){return Promise.resolve()}}}catch(e){}
   window.addEventListener('DOMContentLoaded',function(){setTimeout(function(){
-    ['abtUpdate','updateBar','updBar'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
+    ['abtUpdate','updateBar','updBar','abtUpdOv'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
+    try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach&&m.addedNodes.forEach(function(n){if(n&&n.id==='abtUpdOv'){n.style.display='none';n.remove&&n.remove()}})})}).observe(document.body,{childList:true})}catch(e){}
     document.querySelectorAll('a,button').forEach(function(b){var t=(b.textContent||'');if(/تحميل التطبيق|حمّل التطبيق|تحديث التطبيق|نزّل التطبيق|APK/i.test(t)){b.style.display='none'}});
   },1500)});
 })();
