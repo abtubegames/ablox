@@ -49,10 +49,10 @@ MAPS.island={amb:'island',title:'جزيرة النجاة',desc:'اطلع على 
   {k:'ring',x:-11,z:-11,r:5.5,n:8,y:1.5},{k:'line',x:0,z:8,x2:0,z2:15,n:6,y:1.8},{k:'ring',x:11,z:11,r:4,n:6,y:2.2},
   {k:'pvp',hp:3}],
  extra:[
-  link([water(.3),showvar('v_surv'),sayfor('الجزيرة: اطلع على التل العالي لما الفيضان يجي',4),wait(3),
+  link([water(.3),wait(.5),{type:'ab2_goto',inputs:{X:n(0),Z:n(0)}},showvar('v_surv'),sayfor('الجزيرة: اطلع على التل العالي لما الفيضان يجي',4),wait(3),
    forever([wait(5),sayfor('⚠ فيضان! اطلع على التل أو البرج',3),water(1.2),wait(1.5),water(2),wait(1.5),water(2.6),wait(7),water(2),wait(1),water(1.2),wait(1),water(.3),change('v_surv',1),sfx('win'),wait(4),
    sayfor('☄ نيازك! إجري',2),rep(9,[{type:'ab6_zap',fields:{R:2.6},inputs:{X:{block:add({type:'abt_x'},rnd(-5,5))},Z:{block:add({type:'abt_z'},rnd(-5,5))}}},wait(.9)]),wait(3),change('v_surv',1),sfx('win')])],{type:'abt_start'}),
-  link([forever([iff({type:'ab6_inwater'},[{type:'ab6_hurt',fields:{N:1}},{type:'ab2_home'},sayfor('وقعت في الماء! رجعت للتل',2)]),wait(.3)])],{type:'abt_start'})
+  link([forever([iff({type:'ab6_inwater'},[{type:'ab6_hurt',fields:{N:1}},{type:'ab2_goto',inputs:{X:n(-11),Z:n(-11)}},sayfor('وقعت في الماء! رجعت للتل',2)]),wait(.3)])],{type:'abt_start'})
  ]};
 
 const and=(a,b)=>({type:'logic_operation',fields:{OP:'AND'},inputs:{A:{block:a},B:{block:b}}});
