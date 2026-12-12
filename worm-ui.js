@@ -2,13 +2,14 @@
 /* Worm UI: home card, solo start screen, HUD, touch turn buttons. No network yet. */
 (function(){
 const $=id=>document.getElementById(id);
+const BASE=(function(){try{const sc=document.querySelector('script[src$="worm-ui.js"]');if(sc){const v=sc.getAttribute('src')||'';return v.replace(/worm-ui\.js.*$/,'')}}catch(e){}return ''})();
 const app=document.createElement('div'); app.id='wormApp'; app.hidden=true; app.className='ceapp'; document.body.append(app);
 let G=null;
 function mount(){
   const cards=$('worldCards'); if(!cards||$('wormCard'))return;
   const d=abtGameCard({
     id:'wormCard',
-    art:'<img src="worm-info.png" alt="الدودة" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">',
+    art:'<img src="'+BASE+'worm-info.png" alt="الدودة" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">',
     title:'الدودة',
     desc:'دودة بتطول كل ما تاكل · لف وكل النقط وابعد عن نفسك وعن الحيطة · فردي',
     onPlay:open,
