@@ -2,15 +2,18 @@
    (lang-xx.js) on the screen text, on canvas text, on alert boxes and on the Blockly editor. Arabic = no change. */
 (function(){
 const LS='abt_lang';
+// Resolve locale assets beside this script, not beside the page that loaded it.
+const ASSET_BASE=new URL('.',document.currentScript?.src||document.baseURI);
+const asset=name=>new URL(name,ASSET_BASE).href;
 const LANGS={en:{n:'English',dir:'ltr'},ar:{n:'العربية',dir:'rtl'},es:{n:'Español',dir:'ltr'},fr:{n:'Français',dir:'ltr'}};
 let lang='en';try{let s=localStorage.getItem(LS);if(s&&LANGS[s])lang=s}catch(e){}
 window.abtLangs=LANGS;window.abtFillLangPickers=function(r){(r||document).querySelectorAll('select[data-lang-pick]:not([data-f])').forEach(s=>{s.dataset.f=1;for(const k in LANGS){let o=document.createElement('option');o.value=k;o.textContent=LANGS[k].n;s.appendChild(o)}s.value=lang;s.onchange=()=>abtSetLang(s.value)})};window.abtLang=lang;
 const root=document.documentElement;root.lang=lang;root.dir=LANGS[lang].dir;root.classList.add('lang-'+lang);
 window.abtSetLang=function(l){if(!LANGS[l])return;try{localStorage.setItem(LS,l)}catch(e){}location.reload()};
-window.abtLoadBlocklyMsg=function(){document.write('<script src="'+(lang==='ar'?'blockly-ar.js':'blockly-msg-'+lang+'.js')+'"><\/script>')};
+window.abtLoadBlocklyMsg=function(){document.write('<script src="'+asset(lang==='ar'?'blockly-ar.js':'blockly-msg-'+lang+'.js')+'"><\/script>')};
 const miss=window.__i18nMiss=new Set();
 if(lang==='ar'){new MutationObserver(()=>abtFillLangPickers()).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',()=>abtFillLangPickers());window.abtTr=s=>s;window.abtTrDeep=o=>o;return}
-document.write('<link rel="stylesheet" href="i18n.css"><script src="lang-'+lang+'.js"><\/script>');
+document.write('<link rel="stylesheet" href="'+asset('i18n.css')+'"><script src="'+asset('lang-'+lang+'.js')+'"><\/script>');
 let D={};
 const AR=/[\u0621-\u064A\u0671-\u06D3\u0750-\u077F]/;
 const RUN=/[\u0621-\u064A\u0671-\u06D3\u0750-\u077F][\u0621-\u065F\u0670-\u06D3\u0750-\u077F\s٠-٩،؟؛!.:ـ]*/g;
