@@ -28,11 +28,14 @@ function core(k){
 function tr(s){
   if(typeof s!=='string'||!AR.test(s))return s;
   if(!Object.keys(D).length)D=(window.__L&&window.__L[lang])||{};
-  return s.replace(RUN,m=>{
-    let t=m.trim();if(!t)return m;
-    let i=m.indexOf(t),lead=m.slice(0,i),trail=m.slice(i+t.length);
-    return lead+core(t.replace(/\s+/g,' '))+trail;
-  });
+  /* whole-string only: never substitute inside a string that contains Arabic */
+  let hit=D[s];
+  if(hit===undefined){const t=s.trim();if(t)hit=D[t];if(hit===undefined&&t)hit=D[t.replace(/\s+/g,' ')]}
+  if(hit===undefined){miss.add(s);return s}
+  const t=s.trim();
+  if(!t)return s;
+  const i=s.indexOf(t);
+  return s.slice(0,i)+hit+s.slice(i+t.length);
 }
 function trDeep(o){
   if(typeof o==='string')return tr(o);
